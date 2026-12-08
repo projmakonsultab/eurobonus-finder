@@ -78,12 +78,13 @@ else:
             with right:
                 st.metric("Demoestimat – totalt", f"{row['Poäng (demoestimat)']:,} p".replace(",", " "))
                 st.caption("Inte ett erbjudande eller ett bokningspris")
+    csv_buffer = io.StringIO()
+    csv_writer = csv.DictWriter(csv_buffer, fieldnames=rows[0].keys(), delimiter=";", lineterminator="\\n")
+    csv_writer.writeheader()
+    csv_writer.writerows(rows)
     st.download_button(
         "Ladda ner simulerade resultat (CSV)",
-        data="\ufeff" + "\n".join(
-            [";".join(rows[0].keys())]
-            + [";".join(str(v) for v in row.values()) for row in rows]
-        ),
+        data="\\ufeff" + csv_buffer.getvalue(),
         file_name="eurobonus-demo-testdata.csv",
         mime="text/csv",
         use_container_width=True,
