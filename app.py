@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 import csv
 import io
+import hmac
 import streamlit as st
 from engine import sample_legs, search, names_for_codes
 
@@ -99,14 +100,20 @@ from provider import fetch_cached_awards, ProviderError
 
 try:
     seats_api_key = st.secrets.get("SEATS_API_KEY", "")
+    live_access_password = st.secrets.get("LIVE_TEST_PASSWORD", "")
 except (FileNotFoundError, KeyError):
     seats_api_key = ""
+    live_access_password = ""
 
-if not seats_api_key:
+if not seats_api_key or not live_access_password:
     st.info("För att testa verklig data behöver du ett Seats.aero-konto med API-åtkomst. Lägg nyckeln i Streamlit → App settings → Secrets. Klistra aldrig in nyckeln i GitHub eller i appens sökfält.")
     st.markdown("[Läs säker konfiguration och begränsningar](https://github.com/projmakonsultab/eurobonus-finder/blob/main/docs/LIVE_DATA.md)")
 else:
-    st.success("API-nyckel hittad på servern. Anrop görs först när du klickar på sökknappen.")
+    entered_password = st.text_input("Åtkomstkod för API-test", type="password", key="live_access_code")
+    if not entered_password or not hmac.compare_digest(entered_password, live_access_password):
+        st.info("Ange din privata åtkomstkod för att låsa upp API-testet. Ingen API-begäran görs utan rätt kod.")
+        st.stop()
+    st.success("API-åtkomst upplåst. Anrop görs först när du klickar på sökknappen.")
     live_destination = st.selectbox("Testa en destination", list(names), format_func=lambda x: f"{names[x]} ({x})", key="live_destination")
     first = date.today()
     last = first + timedelta(days=365)
