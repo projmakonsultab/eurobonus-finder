@@ -1,26 +1,55 @@
-# EuroBonus Finder
+# ✈️ EuroBonus Finder
 
-Privat utvecklingsprojekt för att bevaka SAS EuroBonus-bonusresor, inklusive berättigade SkyTeam-partners.
+**Första körbara testversionen – endast simulerade bonusresor.**
 
-## Mål
-- Svensk, mobilanpassad webbapp (iPhone/Safari och dator).
-- Sökkriterier: avresa från ARN, två vuxna, valfria destinationer, reslängd 7–21 dagar och upp till 12 månader framåt.
-- Poängbudget: upp till 170 000 poäng totalt efter tillämplig Amex 2-for-1-voucher.
-- Filtrering på resklass, voucherregler, datum och destination.
-- Automatiserad bevakning, historik och notiser.
-- Säker personlig inloggning och molndrift utan att privat dator behöver vara igång.
+Mobilvänlig Streamlit-webbapp för att testa användargränssnitt och grundläggande sökfilter för SAS EuroBonus och SkyTeam. Repot är privat. Ingen verklig bonusresa kan hittas, verifieras eller bokas i detta läge.
 
-## Status
-Repositoryt har initierats. Den tidigare utvecklingskodens ZIP-arkiv har **inte** överförts hit ännu. Funktionerna ovan är mål, inte verifierad levererad funktionalitet.
+## Testa direkt i Safari på iPhone
+
+1. Öppna [Streamlit Community Cloud](https://share.streamlit.io/) och logga in med GitHub-kontot.
+2. Välj **Create app → Deploy a public app from GitHub** eller motsvarande GitHub-driftsättning i din arbetsyta.
+3. Ge Streamlit behörighet till det **privata** repot vid behov.
+4. Välj repository `projmakonsultab/eurobonus-finder`, branch `main`, main file path `app.py`.
+5. Klicka på **Deploy**. När Streamlit ger dig en `*.streamlit.app`-adress: öppna den i Safari på iPhone.
+6. Under appens åtkomstinställningar: **behåll appen privat** om du inte uttryckligen vill dela den. Privat GitHub-repo betyder inte alltid automatiskt privat webbapp.
+
+Du behöver **inte** ladda ner ZIP, installera Python eller ha en dator påslagen. En Streamlit Community Cloud-app från privat repository blir normalt privat för utvecklarna, men kontrollera åtkomstinställningen efter publicering.
+
+**OBS:** Jag kan inte publicera denna app i ditt Streamlit-konto utan att du själv genomför GitHub-inloggning och godkänner åtkomst hos Streamlit. Ingen skarp URL finns innan dess.
+
+## Dator (valfritt)
+
+```bash
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Tester utan extra beroenden:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Vad som fungerar i testläget
+
+- Sökfilter: ARN, antal resenärer, maxpoäng, nätter, upp till ett år, kabinklass, voucher och valda destinationer.
+- Matchning av simulerad utresa och hemresa till samma destination.
+- Tydligt markerade resultat och nedladdningsbar test-CSV.
+- Automatiska Python-tester via GitHub Actions.
 
 ## Viktiga begränsningar
-- Verklig bonusresedata kräver tillåten API-åtkomst och skarpa integrationstester.
-- Voucherregler, poängtabeller och partnerbehörighet måste verifieras mot SAS innan priser kan visas som verkliga.
-- Testdata måste märkas tydligt som simulerade.
-- Lagra aldrig API-nycklar, lösenord, sessionstoken eller databaser med personuppgifter i Git.
 
-## Nästa steg
-1. För över den senaste utvecklingskodbasen.
-2. Kör tester och åtgärda eventuella fel.
-3. Bygg säkra integrationer och autentisering.
-4. Publicera en skyddad testmiljö för iPhone.
+- Alla flyg, poäng, platser och resdatum är **syntetiska**. Ingen live-API-anslutning finns.
+- Voucherberäkningen är **en förenklad demo**, inte verifierad mot SAS officiella regler, tillgänglighet, skatter eller avgifter.
+- Inget konto eller inloggning i själva appen, ingen beständig databas, ingen automatisk bevakning, ingen e-post eller push.
+- Välj inte offentlig drift för framtida funktioner som innehåller personliga uppgifter förrän riktig autentisering och säkerhet finns.
+- Klistra aldrig in lösenord, API-nycklar eller sessionstoken i GitHub eller i den här demoversionen.
+
+## Nästa tekniska utvecklingssteg
+
+Verifierad och tillåten datakälla, korrekta SAS-poäng-/voucherregler, användarinloggning, beständig databas, schemalagda sökningar och säkra notiser. GitHub Actions testar endast programlogiken, inte webbgränssnitt i en webbläsare eller verklig bonusresedata.
+
+**Senaste projektstatus:** testbar demo för webbdrift förberedd; driftsättning kräver användarens Streamlit-godkännande.
