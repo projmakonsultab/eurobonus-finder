@@ -53,6 +53,31 @@ class SearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             search(self.legs, min_nights=20, max_nights=10, today=self.today)
 
+    def test_date_window(self):
+        rows = search(self.legs, today=self.today, departure_from=self.today + timedelta(days=48), departure_to=self.today + timedelta(days=52))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["Destination"], "JFK")
+
+    def test_airline_filter(self):
+        rows = search(self.legs, today=self.today, airlines=["SAS"])
+        self.assertEqual({r["Destination"] for r in rows}, {"CDG", "FCO"})
+
+    def test_sort_by_departure(self):
+        rows = search(self.legs, today=self.today, sort_by="Tidigaste avresa")
+        self.assertEqual(rows[0]["Destination"], "HND")
+
+    def test_min_seats(self):
+        rows = search(self.legs, today=self.today, min_seats=3)
+        self.assertEqual([r["Destination"] for r in rows], ["CPT"])
+
+    def test_invalid_date_window(self):
+        with self.assertRaises(ValueError):
+            search(self.legs, today=self.today, departure_from=self.today + timedelta(days=2), departure_to=self.today)
+
+    def test_invalid_sort(self):
+        with self.assertRaises(ValueError):
+            search(self.legs, today=self.today, sort_by="Okänd")
+
     def test_unchanged_input(self):
         original = list(self.legs)
         search(self.legs, today=self.today)

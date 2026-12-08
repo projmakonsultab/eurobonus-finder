@@ -35,7 +35,7 @@ python -m unittest discover -s tests -v
 
 ## Vad som fungerar i testläget
 
-- Sökfilter: ARN, antal resenärer, maxpoäng, nätter, upp till ett år, kabinklass, voucher och valda destinationer.
+- Sökfilter: ARN, antal resenärer, maxpoäng, nätter, upp till ett år, kabinklass, voucher och valda destinationer.\n- Utökade filter: tidigaste/senaste avresa, flygbolag, minsta antal platser och sortering.\n- Voucherlägen i demot är Premium och ingen voucher; andra voucherregelverk är avsiktligt inte aktiverade före verifiering.
 - Matchning av simulerad utresa och hemresa till samma destination.
 - Tydligt markerade resultat och nedladdningsbar test-CSV.
 - Automatiska Python-tester via GitHub Actions.

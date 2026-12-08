@@ -1,5 +1,7 @@
 """Mobile-friendly Streamlit prototype. SIMULATED DATA ONLY."""
-from datetime import date
+from datetime import date, timedelta
+import csv
+import io
 import streamlit as st
 from engine import sample_legs, search, names_for_codes
 
@@ -24,10 +26,20 @@ with st.sidebar:
     budget = st.number_input("Max totalpoäng", min_value=0, max_value=2_000_000, value=170000, step=10000)
     min_nights, max_nights = st.slider("Reslängd (nätter)", min_value=1, max_value=35, value=(7, 21))
     horizon = st.slider("Sök framåt (dagar)", min_value=30, max_value=365, value=365, step=5)
-    voucher = st.selectbox("Voucher", ["Amex Premium", "Ingen voucher", "Amex Classic", "Amex Elite"])
+    voucher = st.selectbox("Voucher (förenklad testmodell)", ["Amex Premium", "Ingen voucher"])
+    st.caption("Classic/Elite visas inte som val förrän giltighets- och partnerregler har verifierats.")
     cabins = st.multiselect("Resklass", ["Economy", "Premium Economy", "Business"], default=["Economy", "Premium Economy"])
     names = names_for_codes()
     selected = st.multiselect("Destinationer", options=list(names), format_func=lambda x: f"{names[x]} ({x})")
+    st.divider()
+    st.subheader("Fler filter")
+    earliest = date.today()
+    latest = earliest + timedelta(days=365)
+    from_date = st.date_input("Tidigaste avresa", value=earliest, min_value=earliest, max_value=latest)
+    to_date = st.date_input("Senaste avresa", value=latest, min_value=earliest, max_value=latest)
+    airlines = st.multiselect("Flygbolag (demo)", sorted({x.airline for x in sample_legs()}))
+    min_seats = st.number_input("Minsta antal lediga platser", min_value=1, max_value=9, value=2)
+    sort_by = st.selectbox("Sortera efter", ["Lägsta poäng", "Tidigaste avresa", "Flest platser"])
     search_clicked = st.button("Sök testresor", type="primary", use_container_width=True)
 
 if "searched" not in st.session_state:
@@ -35,11 +47,17 @@ if "searched" not in st.session_state:
 if search_clicked:
     st.session_state.searched = True
 
+if from_date > to_date:
+    st.error("Tidigaste avresa måste infalla före senaste avresa.")
+    st.stop()
+
 rows = search(
     sample_legs(),
     people=int(people), budget=int(budget),
     min_nights=min_nights, max_nights=max_nights,
     max_days=horizon, voucher=voucher, cabins=cabins, destinations=selected,
+    departure_from=from_date, departure_to=to_date, airlines=airlines,
+    min_seats=min_seats, sort_by=sort_by,
 )
 a, b, c = st.columns(3)
 a.metric("Matchningar", len(rows))

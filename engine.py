@@ -64,26 +64,44 @@ def search(
     cabins: Iterable[str] = ("Economy", "Premium Economy"),
     destinations: Iterable[str] = (),
     today: date | None = None,
+    departure_from: date | None = None,
+    departure_to: date | None = None,
+    airlines: Iterable[str] = (),
+    min_seats: int = 1,
+    sort_by: str = "Lägsta poäng",
 ) -> list[dict]:
     today = today or date.today()
     if not 1 <= people <= 9 or min_nights < 1 or max_nights < min_nights or max_days < 1 or budget < 0:
         raise ValueError("Ogiltiga sökparametrar")
+    if min_seats < 1:
+        raise ValueError("Minsta antalet platser måste vara minst 1")
+    if departure_from and departure_to and departure_from > departure_to:
+        raise ValueError("Startdatum måste komma före slutdatum")
+    if sort_by not in ("Lägsta poäng", "Tidigaste avresa", "Flest platser"):
+        raise ValueError("Okänd sortering")
     cabins = set(cabins)
     destinations = set(destinations)
+    airlines = set(airlines)
     legs = list(legs)
     result = []
     seen = set()
     for out in legs:
-        if out.origin != "ARN" or out.seats < people or out.cabin not in cabins:
+        if out.origin != "ARN" or out.seats < max(people, min_seats) or out.cabin not in cabins:
             continue
         if not (today <= out.depart <= today + timedelta(days=max_days)):
+            continue
+        if departure_from and out.depart < departure_from:
+            continue
+        if departure_to and out.depart > departure_to:
+            continue
+        if airlines and out.airline not in airlines:
             continue
         if destinations and out.destination not in destinations:
             continue
         for back in legs:
             nights = (back.depart - out.depart).days
             if (back.origin != out.destination or back.destination != "ARN"
-                or back.cabin != out.cabin or back.seats < people
+                or back.cabin != out.cabin or back.seats < max(people, min_seats)
                 or not min_nights <= nights <= max_nights
                 or back.depart > today + timedelta(days=max_days)):
                 continue
@@ -104,7 +122,12 @@ def search(
                     "Poäng (demoestimat)": total,
                     "Datakälla": "SIMULERADE TESTDATA",
                 })
-    return sorted(result, key=lambda x: (x["Poäng (demoestimat)"], x["Utresa"]))
+    sort_keys = {
+        "Lägsta poäng": lambda x: (x["Poäng (demoestimat)"], x["Utresa"]),
+        "Tidigaste avresa": lambda x: (x["Utresa"], x["Poäng (demoestimat)"]),
+        "Flest platser": lambda x: (-x["Platser"], x["Poäng (demoestimat)"]),
+    }
+    return sorted(result, key=sort_keys[sort_by])
 
 
 def names_for_codes():
