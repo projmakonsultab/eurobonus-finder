@@ -53,3 +53,10 @@ python -m unittest discover -s tests -v
 Verifierad och tillåten datakälla, korrekta SAS-poäng-/voucherregler, användarinloggning, beständig databas, schemalagda sökningar och säkra notiser. GitHub Actions testar endast programlogiken, inte webbgränssnitt i en webbläsare eller verklig bonusresedata.
 
 **Senaste projektstatus:** testbar demo för webbdrift förberedd; driftsättning kräver användarens Streamlit-godkännande.
+
+
+## Valfritt test med verkliga cachedata
+
+En separat, manuell Seats.aero-anslutning är implementerad. Den kräver **din egen API-nyckel**, som läggs i privata Streamlit Secrets; ingen nyckel ska läggas i GitHub. Appen frågar bara leverantören efter cacheposter för en vald destination när du klickar på knappen. Den ger inte garanterade bokningsbara resor, verifierade returresor eller voucherpriser.
+
+[Instruktioner för API-åtkomst, säkerhet och begränsningar](docs/LIVE_DATA.md).

@@ -91,3 +91,46 @@ else:
     )
 st.divider()
 st.caption("Utvecklingsdemo • ingen autentisering, verklig API-koppling eller schemalagd bevakning • Inga inmatade uppgifter sparas permanent.")
+
+st.divider()
+st.header("🔌 Verklig datakälla – API-test")
+st.warning("Separat API-läge. Seats.aero visar **cachad** EuroBonus-tillgänglighet, inte verifierade bokningsbara biljetter. Inga voucheravdrag görs på dessa uppgifter.")
+from provider import fetch_cached_awards, ProviderError
+
+try:
+    seats_api_key = st.secrets.get("SEATS_API_KEY", "")
+except (FileNotFoundError, KeyError):
+    seats_api_key = ""
+
+if not seats_api_key:
+    st.info("För att testa verklig data behöver du ett Seats.aero-konto med API-åtkomst. Lägg nyckeln i Streamlit → App settings → Secrets. Klistra aldrig in nyckeln i GitHub eller i appens sökfält.")
+    st.markdown("[Läs säker konfiguration och begränsningar](https://github.com/projmakonsultab/eurobonus-finder/blob/main/docs/LIVE_DATA.md)")
+else:
+    st.success("API-nyckel hittad på servern. Anrop görs först när du klickar på sökknappen.")
+    live_destination = st.selectbox("Testa en destination", list(names), format_func=lambda x: f"{names[x]} ({x})", key="live_destination")
+    first = date.today()
+    last = first + timedelta(days=365)
+    live_start = st.date_input("Från datum", value=first + timedelta(days=14), min_value=first, max_value=last, key="live_start")
+    live_end = st.date_input("Till datum", value=first + timedelta(days=28), min_value=first, max_value=last, key="live_end")
+    live_people = st.selectbox("Antal resenärer i API-sökningen", [1, 2], index=1)
+    if st.button("Hämta cachad EuroBonus-data (1 API-anrop)", type="secondary"):
+        if live_start > live_end:
+            st.error("Datumintervallet är ogiltigt.")
+        else:
+            try:
+                with st.spinner("Frågar Seats.aero efter cachade resultat..."):
+                    awards, partial = fetch_cached_awards(
+                        seats_api_key, "ARN", live_destination, live_start, live_end,
+                        people=live_people
+                    )
+            except ProviderError as error:
+                st.error(str(error))
+            else:
+                if partial:
+                    st.warning("API-resultatet kan vara ofullständigt. Bara första sidan hämtas.")
+                if not awards:
+                    st.info("API:t gav inga matchande poster i den hämtade sidan. Det bevisar inte att inga bonusplatser finns hos SAS.")
+                else:
+                    st.caption(f"{len(awards)} cachade enkelreseposter. Poängvärden avser vad leverantören rapporterar per person, före eventuell voucher. Skatter och avgifter ingår inte.")
+                    st.dataframe([item.as_row() for item in awards], use_container_width=True, hide_index=True)
+                st.info("Kontrollera alltid flyg, kabin, 2 platser, poängpris och voucher i SAS bokningsflöde innan du bokar.")
